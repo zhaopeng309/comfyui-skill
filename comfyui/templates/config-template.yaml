@@ -1,0 +1,174 @@
+# ComfyUI Skill 配置模板
+
+# ComfyUI 服务器配置
+comfyui:
+  # 服务器地址
+  endpoint: "http://127.0.0.1:8188"
+  
+  # 自动启动服务器
+  auto_start: true
+  
+  # 启动脚本路径（相对于ComfyUI安装目录）
+  start_script: "start.sh"
+  
+  # 启动参数
+  start_args:
+    - "--listen"
+    - "0.0.0.0"
+    - "--port"
+    - "8188"
+    - "--normalvram"
+    - "--use-flash-attention"
+
+# 输出配置
+output:
+  # 基础输出目录
+  base_dir: "~/platform/projects/output"
+  
+  # 各类型文件输出目录
+  directories:
+    image: "image"
+    video: "video"
+    audio: "audio"
+    3d: "3d"
+    temp: "temp"
+  
+  # 文件名格式
+  filename_format:
+    image: "{name}_{timestamp}.{ext}"
+    video: "{name}_{timestamp}.{ext}"
+    timestamp_format: "%Y%m%d_%H%M%S"
+
+# 默认参数
+defaults:
+  # 图像生成默认参数
+  image:
+    resolution: "2k"  # 可选: 1k, 2k, 4k, 8k
+    aspect_ratio: "1:1"  # 可选: 1:1, 16:9, 9:16, 4:3, 3:4
+    steps: 20
+    cfg_scale: 7.0
+    sampler: "euler"
+    scheduler: "normal"
+  
+  # 视频生成默认参数
+  video:
+    duration: 5  # 秒
+    fps: 24
+    resolution: "1080p"  # 可选: 720p, 1080p, 2k, 4k
+    aspect_ratio: "16:9"
+  
+  # 图生图默认参数
+  image_to_image:
+    strength: 0.75
+    denoise: 0.75
+
+# 工作流配置
+workflows:
+  # 工作流文件目录
+  directory: "./workflow"
+  
+  # 默认工作流映射
+  default_mapping:
+    text_to_image: "text-to-image.json"
+    image_to_image: "image-to-image.json"
+    text_to_video: "text-to-vidio.json"
+    image_to_video: "image-to-vidio.json"
+  
+  # 自定义工作流
+  custom:
+    # 可以添加自定义工作流
+    # anime_style: "./workflow/custom/anime.json"
+    # portrait: "./workflow/custom/portrait.json"
+
+# 模型配置
+models:
+  # 默认模型
+  default_checkpoint: "v1-5-pruned-emaonly.safetensors"
+  default_vae: "vae-ft-mse-840000-ema-pruned.safetensors"
+  
+  # 模型目录（相对于ComfyUI安装目录）
+  directories:
+    checkpoints: "models/checkpoints"
+    loras: "models/loras"
+    vae: "models/vae"
+    controlnet: "models/controlnet"
+
+# 性能优化
+performance:
+  # 内存优化
+  memory:
+    enable_mmap: true
+    enable_smart_memory: true
+    pin_shared_memory: false
+  
+  # CUDA优化
+  cuda:
+    enable_flash_attention: true
+    cuda_malloc: true
+    fp16: true
+  
+  # 批处理
+  batch:
+    max_batch_size: 4
+    enable_async: true
+
+# 日志配置
+logging:
+  # 日志级别: DEBUG, INFO, WARNING, ERROR
+  level: "INFO"
+  
+  # 日志文件
+  file: "./logs/comfyui_skill.log"
+  
+  # 控制台输出
+  console: true
+  
+  # 格式
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# 网络配置
+network:
+  # 超时设置（秒）
+  timeout:
+    connect: 10
+    read: 60
+    write: 30
+  
+  # 重试设置
+  retry:
+    max_attempts: 3
+    backoff_factor: 1.5
+  
+  # 代理设置（如果需要）
+  proxy:
+    # http: "http://proxy.example.com:8080"
+    # https: "http://proxy.example.com:8080"
+
+# 监控配置
+monitoring:
+  # 健康检查
+  health_check:
+    enabled: true
+    interval: 30  # 秒
+    
+  # 资源监控
+  resources:
+    enabled: true
+    check_interval: 60  # 秒
+    thresholds:
+      cpu: 90  # %
+      memory: 85  # %
+      gpu_memory: 90  # %
+  
+  # 通知
+  notifications:
+    enabled: false
+    # 可以配置邮件、Webhook等通知方式
+
+# 使用说明
+# 1. 复制此文件为 config.yaml
+# 2. 根据实际情况修改配置
+# 3. 在脚本中加载配置：
+#    import yaml
+#    with open('config.yaml', 'r') as f:
+#        config = yaml.safe_load(f)
