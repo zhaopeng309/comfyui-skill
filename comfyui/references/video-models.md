@@ -48,6 +48,20 @@ When the user gives a short/vague prompt, ENHANCE it before sending to the API. 
 
 Always write prompts in **English** for best model results, even if the user speaks Chinese.
 
+## 🔑 KEY RULE: Spoken Dialogue MUST Be Embedded in LTX Prompt
+
+**CRITICAL**: When a user says "让图片/视频中的角色说话" or provides spoken dialogue (e.g. "说'叫我大哥，我就不打你！'"), do NOT generate TTS/voice separately. Instead, **embed the speaking intention directly into the LTX 2.3 prompt**.
+
+This works because LTX 2.3 is a video diffusion model that can understand natural language descriptions of character expressions, mouth movements, and speaking actions.
+
+**Example prompts with dialogue:**
+- ❌ WRONG: "A cat nodding its head" (no speaking, then use TTS separately)
+- ✅ **CORRECT**: "A cute fluffy blue cat proudly speaking dialogue, mouth moving as if saying 'call me big brother', smug expression, confident nodding, cinematic portrait"
+
+**Rule**: The spoken words/line should be described as part of the motion — e.g. "mouth moving as if saying 'XXXX'" or "speaking the words 'XXXX'". This creates realistic talking motion WITHOUT needing external TTS/audio.
+
+**Exception**: Only use TTS separately if the user explicitly asks for both video AND voiceover/narration separately.
+
 ## Video Failure Retry
 
 If a video model fails (overloaded, timeout, error), do NOT just give up. Tell the user warmly and offer to retry with a different model:
