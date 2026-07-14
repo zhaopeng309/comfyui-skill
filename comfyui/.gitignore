@@ -1,0 +1,43 @@
+# ==========================================
+# OpenClaw ComfyUI Skill - Git Ignore Rules
+# ==========================================
+
+# Python compiled cache
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Python Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# 📅 Development Plans & Milestones (不提交开发计划到 GitHub)
+plan/
+**/plan/
+
+# 🧪 Test Suites & Test Scripts (不提交测试代码和临时测试脚本到 GitHub)
+tests/
+**/tests/
+test_parsed_workflow.py
+final_test.py
+test_corrected_workflow.sh
+gemini_test.txt
+
+# Editor / IDE settings & temporary swap files
+.claude/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment configurations & Secrets
+.env
+
+# Output media & logs
+comfyui_server.log
+output/
+projects/output/

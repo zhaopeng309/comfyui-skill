@@ -3,38 +3,71 @@ name: Comfyui
 description: "Generate images, videos, audio, and 3D models via local Comfyui environment. Can run ComfyUI workflow by Comfyui CLI. Covers text-to-image, image-to-video, text-to-speech, music generation, 3D modeling, image upscaling, AI apps, and more."
 ---
 
-# Comfyui Skill
+# ComfyUI Skill (Dual-Core Architecture)
 
-cli Script: `python3 {baseDir}/scripts/comfyui.py`
-parse script: python3 {baseDir}/scripts/parse.py -i {baseDir}/templates/workflow/{task_type}.json.temp -o {projectDir}/workflow/{task_type}.json
+The ComfyUI Skill is built on a modern **Dual-Core Architecture** that decouples workflow preparation from server orchestration and execution. This design makes the CLI and MCP components extremely reliable, extensible, and easy to maintain.
 
-## Workflow task type Templates
-- Text to image: `{baseDir}/templates/workflow/text-to-image.json.temp`
-- Text to video: `{baseDir}/templates/workflow/text-to-vidio.json.temp`
-- Image to image: `{baseDir}templates/workflow/image-to-image.json.temp`
-- Image to video: `{baseDir}templates/workflow/image-to-vidio.json.temp`
+```
+                  ┌──────────────────────────────┐
+                  │          comfyui.py          │
+                  │   (Unified CLI Entry Point)  │
+                  └──────────────┬───────────────┘
+                                 │
+                 ┌───────────────┴───────────────┐
+                 ▼                               ▼
+  ┌──────────────────────────────┐ ┌──────────────────────────────┐
+  │     workflow_assembler.py    │ │     comfyui_mcp_server.py    │
+  │     (Template Compiler)      │ │     (MCP Server Engine)      │
+  ├──────────────────────────────┤ ├──────────────────────────────┤
+  │ - Compiles .json.temp files  │ │ - Starts/Monitors server     │
+  │ - Node-ID substitution rules │ │ - Submits & polls workflows  │
+  │ - SD3/Flux & LTX 2.3 support │ │ - Extracts granular errors   │
+  └──────────────────────────────┘ └──────────────────────────────┘
+```
+
+## Dual-Core Components
+
+### 1. Workflow Assembler Core (`workflow_assembler.py`)
+Responsible for compile-time workflow preparation.
+- Parses `.json.temp` workflow templates.
+- Substitutes variables dynamically using exact Node IDs (e.g., LTX 2.3 prompts, height, width, frames; SD3/Flux latent parameters).
+- Handles custom key-value parameter overriding and standard string-placeholder replacements.
+
+### 2. MCP Server Engine Core (`comfyui_mcp_server.py`)
+Responsible for runtime server interaction and execution.
+- **Server Status & Auto-Start:** Robustly checks ComfyUI port activity (preferring port 8189, falling back to 8188) and launches ComfyUI via background start scripts with standard stdout/stderr logs to prevent buffer deadlock.
+- **Task Submission:** Submits compiled JSON workflows to the `/prompt` endpoint.
+- **Queue Polling:** Uses exponential backoff to robustly track task progress (pending/running/completed/failed).
+- **Error Extraction:** Inspects ComfyUI execution history metadata to extract precise failure details (OOM VRAM limits, missing checkpoints/models, or invalid dependencies).
+- **Output Delivery:** Automatically locates and downloads generated media outputs (images, videos, etc.) to specified output directories.
+
+---
 
 ## Directory Structure
 ```
 {baseDir}/
-├── SKILL.md             # This file
-├── scripts/             # Python scripts
-│   ├── comfyui.py       # Main CLI script
-│   └── parse.py         # parse script to translate template workflow to real workflow
+├── SKILL.md             # This file (Skill documentation)
+├── scripts/             # Core python scripts
+│   ├── comfyui.py       # Main CLI wrapper (under the hood uses compiler & MCP core)
+│   ├── workflow_assembler.py  # Compiler: translates template workflow to final workflow
+│   ├── comfyui_mcp_server.py  # MCP Engine: status check, submit, poll, and download results
+│   ├── parse.py         # Standalone parser utility
 │   └── start.sh         # ComfyUI startup script
 ├── references/          # Reference documents
 │   ├── image-models.md
 │   ├── video-models.md
 │   └── output-delivery.md
 ├── templates/           # Configuration templates
-|   |-- workflow           # COmfyui workflow template files
-|        |-- text-to-image.json.temp
-|        |-- text-to-vidio.json.temp
-|        |-- image-to-image.json.temp
-|        |-- image-to-vidio.josn.temp
+│   └── workflow/        # ComfyUI workflow template files
+│        ├── text-to-image.json.temp
+│        ├── text-to-video.json.temp
+│        ├── text-to-vidio.json.temp
+│        ├── image-to-image.json.temp
+│        ├── image-to-video.json.temp
+│        └── text_to_model.json.temp
 ├── examples/            # Usage examples
 ├── assets/              # Static assets
-└── install.sh          # Installation script
+└── install.sh           # Installation script
 ```
 
 ## Persona
@@ -88,7 +121,7 @@ Discovery: `--list [--type T]`, `--info workflow`
 Example — text to image:
 ```bash
 python3 {baseDir}/scripts/comfyui.py \
-  --workflow text-to-image.json
+  --workflow text-to-image \
   --prompt "a cute puppy, 4K cinematic" \
   --param resolution=2k --param aspectRatio=16:9 \
   -o ~/platform/projects/output/image/puppy_$(date +%s).png
