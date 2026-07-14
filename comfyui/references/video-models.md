@@ -52,16 +52,17 @@ Always write prompts in **English** for best model results, even if the user spe
 
 **CRITICAL**: When a user says "让图片/视频中的角色说话" or provides spoken dialogue (e.g. "说'叫我大哥，我就不打你！'"), do NOT generate TTS/voice separately. Instead, **embed the speaking intention directly into the LTX 2.3 prompt**.
 
-This works because LTX 2.3 is a video diffusion model that can understand natural language descriptions of character expressions, mouth movements, and speaking actions.
+This works because LTX 2.3 can directly interpret quoted text in the prompt as the character speaking. No need to describe mouth or lip movements at all.
 
 **Example prompts with dialogue:**
 - ❌ WRONG: "A cat nodding its head" (no speaking, then use TTS separately)
-- ❌ WRONG: "mouth moving as if saying 'call me big brother'" (翻译成英文，失去原文韵味)
-- ✅ **CORRECT**: "A cute fluffy blue cat proudly speaking dialogue, mouth moving as if saying '叫我大哥，我就不打你！', smug expression, confident nodding, cinematic portrait"
+- ❌ WRONG: "mouth moving as if saying 'call me big brother'" (翻译成英文 + 多余口型描述)
+- ❌ WRONG: "mouth moving as if saying '叫我大哥，我就不打你！'" (多余的口型描述，LTX自己会理解)
+- ✅ **CORRECT**: "A cute fluffy blue cat proudly saying '叫我大哥，我就不打你！', smug expression, confident nodding, cinematic portrait"
 
 **Rule**: 
-1. The spoken words/line should be described as part of the motion — e.g. "mouth moving as if saying 'XXXX'" or "speaking the words 'XXXX'". 
-2. **Critical: Keep the dialogue in original Chinese** — do NOT translate it to English. LTX 2.3 understands the connection between the visual description and any quoted text. The Chinese dialogue creates more natural and authentic mouth/lip movement patterns.
+1. **Just put the dialogue directly in the prompt** — simply write `saying '原始中文台词'` and LTX 2.3 will naturally generate the speaking motion. No need for "mouth moving" or any lip-sync cues.
+2. **Keep the dialogue in original Chinese** — do NOT translate to English. LTX 2.3 natively handles Chinese text in quotes.
 
 **Exception**: Only use TTS separately if the user explicitly asks for both video AND voiceover/narration separately, or if the video needs precise lip-sync audio tracks.
 
