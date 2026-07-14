@@ -56,11 +56,14 @@ This works because LTX 2.3 is a video diffusion model that can understand natura
 
 **Example prompts with dialogue:**
 - ❌ WRONG: "A cat nodding its head" (no speaking, then use TTS separately)
-- ✅ **CORRECT**: "A cute fluffy blue cat proudly speaking dialogue, mouth moving as if saying 'call me big brother', smug expression, confident nodding, cinematic portrait"
+- ❌ WRONG: "mouth moving as if saying 'call me big brother'" (翻译成英文，失去原文韵味)
+- ✅ **CORRECT**: "A cute fluffy blue cat proudly speaking dialogue, mouth moving as if saying '叫我大哥，我就不打你！', smug expression, confident nodding, cinematic portrait"
 
-**Rule**: The spoken words/line should be described as part of the motion — e.g. "mouth moving as if saying 'XXXX'" or "speaking the words 'XXXX'". This creates realistic talking motion WITHOUT needing external TTS/audio.
+**Rule**: 
+1. The spoken words/line should be described as part of the motion — e.g. "mouth moving as if saying 'XXXX'" or "speaking the words 'XXXX'". 
+2. **Critical: Keep the dialogue in original Chinese** — do NOT translate it to English. LTX 2.3 understands the connection between the visual description and any quoted text. The Chinese dialogue creates more natural and authentic mouth/lip movement patterns.
 
-**Exception**: Only use TTS separately if the user explicitly asks for both video AND voiceover/narration separately.
+**Exception**: Only use TTS separately if the user explicitly asks for both video AND voiceover/narration separately, or if the video needs precise lip-sync audio tracks.
 
 ## Video Failure Retry
 
